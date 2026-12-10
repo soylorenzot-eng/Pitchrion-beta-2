@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pitchrion: football trivia where the rare answer wins</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6efdc;--bg2:#dbe8cf;--ink:#10301f;--mute:#4d6a58;--card:#f6faf0;--red:#b3261e;--pur:#6b3fa0;--cyan:#007c91;--grey:#6f7b75;--rr:#d62f22;--pink:#e0128f;--hl:#f5c518;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c2418;--bg2:#0f2b1c;--ink:#f1f0e6;--mute:#a9c1b0;--card:#12331f;--red:#ff7b6e;--pur:#c9a8ff;--cyan:#4de3f5;--grey:#aab5ae;--rr:#ff6155;--pink:#ff4fc1;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c2418;--bg2:#0f2b1c;--ink:#f1f0e6;--mute:#a9c1b0;--card:#12331f;--red:#ff7b6e;--pur:#c9a8ff;--cyan:#4de3f5;--grey:#aab5ae;--rr:#ff6155;--pink:#ff4fc1;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg) repeating-linear-gradient(90deg,var(--bg) 0 70px,var(--bg2) 70px 140px);color:var(--ink);font:400 17px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:28px 20px 48px}
+h1,h2{font-family:"Bricolage Grotesque",Georgia,serif;margin:0;line-height:1.05;letter-spacing:-.02em}
+h1{font-size:clamp(48px,14vw,84px);font-weight:800}
+h2{font-size:clamp(26px,6.5vw,34px);font-weight:600}
+p{margin:0 0 12px}
+.mute{color:var(--mute)}
+.hero{position:relative;text-align:center;padding:56px 0 20px}
+.ring{position:absolute;left:50%;top:50%;width:300px;height:300px;transform:translate(-50%,-50%);border:2px solid var(--ink);border-radius:50%;opacity:.28;pointer-events:none}
+.ring::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;background:var(--ink);border-radius:50%}
+.hero>:not(.ring){position:relative}
+.rules{list-style:none;margin:20px 0;padding:0;border-top:2px solid var(--ink)}
+.rules li{padding:12px 0;border-bottom:2px solid var(--ink)}
+.btn{font:600 17px Figtree,system-ui,sans-serif;background:var(--ink);color:var(--bg);border:2px solid var(--ink);border-radius:3px;padding:12px 22px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.btn:hover{filter:brightness(1.12)}
+.center{text-align:center}
+.modes{display:grid;gap:12px;margin:14px 0}
+.mode{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:16px 18px;font-size:20px}
+.mode small{font:400 14px Figtree,sans-serif;opacity:.8}
+.ranks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 4px}
+.ranks .tag{margin:0}
+.spots{display:flex;gap:10px;justify-content:center;margin:0 0 22px}
+.spot{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}
+.spot.on{background:var(--ink)}
+.spot.now{box-shadow:0 0 0 4px var(--hl)}
+.spot.miss{background:var(--red);border-color:var(--red)}
+.cat{font-weight:600;color:var(--mute);margin-bottom:6px}
+.clock{display:flex;align-items:center;gap:12px;margin:22px 0}
+.line{flex:1;height:6px;background:color-mix(in srgb,var(--ink) 18%,transparent);border-radius:3px;overflow:hidden}
+.line i{display:block;height:100%;width:100%;background:var(--ink)}
+.line.low i{background:var(--red)}
+.sec{font:600 22px "Bricolage Grotesque",sans-serif;min-width:2.2ch;text-align:right}
+.row{display:flex;gap:10px}
+input{flex:1;min-width:0;font:400 20px Figtree,system-ui,sans-serif;padding:12px 14px;background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:3px}
+.msg{min-height:1.6em;margin-top:10px;color:var(--red);font-weight:600}
+.verdict{background:var(--card);border:2px solid var(--ink);border-radius:3px;padding:18px;margin:18px 0}
+.verdict .big{font:800 44px/1 "Bricolage Grotesque",sans-serif}
+.verdict.one{border-color:#e3a600;box-shadow:0 0 0 4px #e3a600}
+#kick{display:block;width:100%;height:auto;image-rendering:pixelated;margin-top:14px}
+.tag{display:inline-block;font-weight:600;border:2px solid currentColor;border-radius:3px;padding:0 8px;margin-left:8px;font-size:15px;vertical-align:middle}
+.t-c{color:var(--grey)}.t-a{color:var(--cyan)}.t-r{color:var(--rr)}.t-d{color:var(--pur)}.t-n{color:var(--pink)}.t-m{color:var(--red)}
+.t-p{background:linear-gradient(135deg,#ffe27a,#e3a600);color:#3a2a00;border-color:#b98200}
+.score{font:800 clamp(64px,20vw,110px)/1 "Bricolage Grotesque",sans-serif}
+ol.res{list-style:none;margin:18px 0;padding:0;border-top:2px solid var(--ink)}
+ol.res li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+ol.res .rt{display:flex;align-items:center;white-space:nowrap}
+ol.res .rt b{min-width:3.4ch;text-align:right;margin-left:8px}
+.note{font-size:14px;color:var(--mute);margin-top:22px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const PL=[
+{c:"Premier League champions",p:"Name a club that has won the Premier League.",a:["Manchester United|man united|man utd;30@2013","Manchester City|man city;28@2024","Liverpool;20@2025","Arsenal;22@2004","Chelsea;18@2017","Leicester City|leicester;3@2016","Blackburn Rovers|blackburn;1.5@1995"]},
+{c:"English top flight",p:"Name a club that has played in the Premier League.",a:["Manchester United|man united|man utd;12","Liverpool;12","Arsenal;12","Chelsea;12","Manchester City|man city;10","Tottenham Hotspur|tottenham|spurs;8","Everton;4","Newcastle United|newcastle;4","West Ham United|west ham;3","Aston Villa|villa;3","Leicester City|leicester;1.5","Leeds United|leeds;1.5","Southampton;1.2","Crystal Palace|palace;1.2","Brighton|brighton and hove albion;1.2","Fulham;1","Wolverhampton Wanderers|wolves;1","Brentford;.8","Bournemouth;.8","Burnley;.6","Sunderland;.6","Nottingham Forest|forest;.6","Blackburn Rovers|blackburn;.5","Middlesbrough|boro;.4","Stoke City|stoke;.4","Swansea City|swansea;.4","West Bromwich Albion|west brom|wba;.4","Watford;.4","Norwich City|norwich;.4","Bolton Wanderers|bolton;.3","Wigan Athletic|wigan;.3","Portsmouth|pompey;.3","Sheffield United|sheffield utd;.2","Ipswich Town|ipswich;.2","Derby County|derby;.2","Hull City|hull;.2","Cardiff City|cardiff;.15","Luton Town|luton;.1","Sheffield Wednesday;.1","Coventry City|coventry;.1","Reading;.1","Queens Park Rangers|qpr;.1","Wimbledon;.1","Charlton Athletic|charlton;.1","Birmingham City|birmingham;.1","Barnsley;.05","Bradford City|bradford;.05","Oldham Athletic|oldham;.05","Swindon Town|swindon;.05","Blackpool;.05","Huddersfield Town|huddersfield;.05"]},
+{c:"Title-winning managers",p:"Name a manager who has won the Premier League.",a:["Alex Ferguson|ferguson|fergie;25@2013","Pep Guardiola|guardiola|pep;22@2024","José Mourinho|mourinho;14@2015","Arsène Wenger|wenger;12@2004","Jürgen Klopp|klopp;10@2020","Carlo Ancelotti|ancelotti;4@2010","Claudio Ranieri|ranieri;3.5@2016","Antonio Conte|conte;3@2017","Arne Slot|slot;3@2025","Roberto Mancini|mancini;2@2012","Manuel Pellegrini|pellegrini;1.5@2014","Kenny Dalglish|dalglish;1@1995"]},
+{c:"Golden Boot",p:"Name a player who has won the Premier League Golden Boot.",a:["Thierry Henry|henry;14@2006","Mohamed Salah|salah;14@2025","Alan Shearer|shearer;12@1997","Harry Kane|kane;10@2021","Erling Haaland|haaland;9@2024","Son Heung-min|son;6@2022","Sergio Agüero|aguero;4@2015","Luis Suárez|suarez;3.5@2014","Robin van Persie|van persie;3@2012","Didier Drogba|drogba;3@2010","Jamie Vardy|vardy;3@2020","Cristiano Ronaldo|ronaldo|cr7;3@2008","Ruud van Nistelrooy|van nistelrooy|nistelrooy;1.5@2003","Michael Owen|owen;1.2@1998","Dwight Yorke|yorke;1@1999","Jimmy Floyd Hasselbaink|hasselbaink;.8@2001","Nicolas Anelka|anelka;.8@2009","Carlos Tevez|tevez;.8@2011","Dimitar Berbatov|berbatov;.8@2011","Sadio Mané|mane;.8@2019","Pierre-Emerick Aubameyang|aubameyang;.8@2019","Andy Cole|cole;.6@1994","Kevin Phillips|phillips;.4@2000","Teddy Sheringham|sheringham;.3@1993","Dion Dublin|dublin;.2@1998","Chris Sutton|sutton;.2@1998"]},
+{c:"Grounds",p:"Name a stadium that has been home to a Premier League club.",a:["Old Trafford;18","Anfield;17","Stamford Bridge;12","Emirates Stadium|emirates;11@2006","Etihad Stadium|etihad;8@2003","Tottenham Hotspur Stadium|spurs stadium;7@2019","St James’ Park|st james park;6","Goodison Park|goodison;4","London Stadium;3@2016","Villa Park;3","White Hart Lane;2.5","Highbury;2.5","Upton Park|boleyn ground;2","Elland Road;1.2","Selhurst Park;1.2","King Power Stadium;.9@2003","Craven Cottage;.9","Molineux;.8","Brentford Community Stadium|gtech;.6@2021","Turf Moor;.6","Carrow Road;.5","Ewood Park;.5","St Mary’s Stadium|st marys;.5","Falmer Stadium|amex stadium|amex;.5@2011","Riverside Stadium;.4","Vitality Stadium|dean court;.4","Stadium of Light;.4","Maine Road;.4","City Ground;.4","Portman Road;.3","Pride Park;.3","Vicarage Road;.3","The Hawthorns|hawthorns;.3","Bramall Lane;.2","Hillsborough;.2","Kenilworth Road;.1@2023","Boundary Park;.05","Valley Parade;.05","Oakwell;.05","County Ground;.05","Bloomfield Road;.05","John Smith’s Stadium|kirklees stadium;.05"]}
+];
+const CL=[
+{c:"European champions",p:"Name a club that has won the European Cup or Champions League.",a:["Real Madrid|real|madrid;30@2024","Barcelona|barca|fc barcelona;11@2015","Liverpool;10@2019","Bayern Munich|bayern|bayern munchen;9@2020","AC Milan|milan;7@2007","Manchester United|man united|man utd|man u;5@2008","Chelsea;4@2021","Juventus|juve;3@1996","Inter Milan|inter|internazionale;3@2010","Manchester City|man city;3@2023","Paris Saint-Germain|psg|paris;3@2025","Ajax;2@1995","Benfica;1.5","Porto|fc porto;1.2@2004","Borussia Dortmund|dortmund|bvb;1@1997","Celtic;.8","Nottingham Forest|forest;.6","Aston Villa|villa;.5","Hamburg|hamburger sv|hsv;.4","Marseille|olympique marseille;.4@1993","Feyenoord;.3","PSV Eindhoven|psv;.3","Steaua Bucharest|steaua;.2","Red Star Belgrade|red star|crvena zvezda;.2@1991"]},
+{c:"Winning countries",p:"Name a country whose clubs have won the European Cup or Champions League.",a:["Spain;25@2024","England;22@2023","Italy;14@2010","Germany;12@2020","Netherlands|holland;8@1995","Portugal;5@2004","France;4@2025","Scotland;1.5","Romania;1","Serbia|yugoslavia;.3@1991"]},
+{c:"Winning managers",p:"Name a manager who has won the European Cup or Champions League.",a:["Carlo Ancelotti|ancelotti;22@2024","Pep Guardiola|guardiola|pep;20@2023","Zinedine Zidane|zidane;12@2018","Jürgen Klopp|klopp;9@2019","Alex Ferguson|ferguson;8@2008","José Mourinho|mourinho;8@2010","Luis Enrique|enrique|lucho;4@2025","Hansi Flick|flick;3@2020","Thomas Tuchel|tuchel;2@2021","Jupp Heynckes|heynckes;2@2013","Bob Paisley|paisley;2","Vicente del Bosque|del bosque|bosque;2@2002","Rafael Benítez|benitez|rafa;1.5@2005","Louis van Gaal|van gaal;1@1995","Arrigo Sacchi|sacchi;.8@1990","Ottmar Hitzfeld|hitzfeld;.6@2001","Frank Rijkaard|rijkaard;.6@2006","Roberto Di Matteo|di matteo;.5@2012","Marcello Lippi|lippi;.4@1996","Fabio Capello|capello;.4@1994","Brian Clough|clough;.4","Joe Fagan|fagan;.1","Ernst Happel|happel;.1","Rinus Michels|michels;.1","Matt Busby|busby;.1","Helenio Herrera|herrera;.1"]},
+{c:"Final venues",p:"Name a stadium that has hosted a European Cup or Champions League final.",a:["Wembley Stadium|wembley;25@2024","Santiago Bernabéu|bernabeu;12@2010","San Siro;10@2016","Allianz Arena;6@2025","Camp Nou;4@1999","Stade de France;5@2022","Atatürk Olympic Stadium|ataturk;5@2023","Hampden Park;3@2002","Luzhniki Stadium|luzhniki;3@2008","Olympiastadion Munich;3","Estádio da Luz|luz;2@2020","Millennium Stadium|principality stadium;2@2017","Olympiastadion Berlin;2@2015","Metropolitano|wanda metropolitano;2@2019","Old Trafford;1.2@2003","Parc des Princes;1.5","Heysel Stadium|heysel;1","Prater Stadium|ernst happel stadium|prater;.8@1995","De Kuip;.8","Stadio Olimpico|olimpico;.8@2009","Athens Olympic Stadium|oaka;.6@2007","Estádio do Dragão|dragao;.6@2021","Olimpiyskiy Stadium|olympic stadium kyiv;.5@2018","Amsterdam Arena|johan cruyff arena;.5@1998","Puskás Aréna|puskas arena;.3@2026"]},
+{c:"Europe’s second prize",p:"Name a club that has won the UEFA Cup or Europa League.",a:["Sevilla;20@2023","Atlético Madrid|atletico|atleti;10@2018","Liverpool;9@2001","Juventus|juve;6@1993","Inter Milan|inter|internazionale;6@1998","Tottenham Hotspur|tottenham|spurs;6@2025","Manchester United|man united|man utd;5@2017","Chelsea;5@2019","Villarreal;3@2021","Porto|fc porto;3@2011","Valencia;2.5@2004","Eintracht Frankfurt|frankfurt|eintracht;2@2022","Atalanta;2@2024","Ajax;1.5@1992","Real Madrid;1","Bayern Munich|bayern;1@1996","Parma;1@1999","Galatasaray;1@2000","Feyenoord;1@2002","PSV Eindhoven|psv;.8","Anderlecht;.6","Borussia Mönchengladbach|gladbach|monchengladbach;.6","Napoli;.5","Bayer Leverkusen|leverkusen;.5","Ipswich Town|ipswich;.4","IFK Göteborg|ifk goteborg|gothenburg;.3","Shakhtar Donetsk|shakhtar;.3@2009","Zenit St Petersburg|zenit;.3@2008","CSKA Moscow|cska;.1@2005"]}
+];
+const WC=[
+{c:"World Cup finals",p:"Name a player who has scored in a men’s World Cup final.",a:["Lionel Messi|messi;21@2022","Kylian Mbappé|mbappe;19@2022","Zinedine Zidane|zizou;13@2006","Pelé|pele;9","Ronaldo Nazário|ronaldo|r9;5@2002","Geoff Hurst|hurst;4","Ángel Di María|di maria|dimaria;2.5@2022","Mario Götze|gotze|goetze;2@2014","Andrés Iniesta|iniesta;2@2010","Marco Materazzi|materazzi;1.5@2006","Antoine Griezmann|griezmann;1@2018","Paul Pogba|pogba;1@2018","Mario Kempes|kempes;1","Paolo Rossi|rossi;1","Gerd Müller|muller;.8","Marco Tardelli|tardelli;.8","Jorge Valdano|valdano;.5","Paul Breitner|breitner;.5","Emmanuel Petit|petit;.5@1998","Jorge Burruchaga|burruchaga;.4","Karl-Heinz Rummenigge|rummenigge;.4","Rudi Völler|voller|voeller;.4","Alessandro Altobelli|altobelli;.4","Ivan Perišić|perisic;.4@2018","Martin Peters|peters;.3","Vavá|vava;.3","Jairzinho;.3","Carlos Alberto;.3","José Luis Brown|brown;.3","Mário Zagallo|zagallo;.2","Gérson|gerson;.05"]},
+{c:"Grounds",p:"Name a stadium that has hosted a men’s World Cup final.",a:["Maracanã|maracana;22@2014","Wembley Stadium|wembley;14","Estadio Azteca|azteca;12","Rose Bowl;9@1994","Stade de France;9@1998","Olympiastadion Berlin|olympiastadion|berlin olympic stadium;7@2006","Lusail Stadium|lusail;7@2022","Luzhniki Stadium|luzhniki;4@2018","Soccer City|fnb stadium|calabash;4@2010","Stadio Olimpico|olimpico;2.5","Santiago Bernabéu|bernabeu;2","Estadio Centenario|centenario;2","Olympiastadion Munich|munich olympic stadium;1.5","Yokohama Stadium|international stadium yokohama|nissan stadium;1.2@2002","Wankdorf Stadium|wankdorf;1","Estadio Monumental|monumental|el monumental;1","Råsunda Stadium|rasunda;.6","Estadio Nacional Santiago|estadio nacional;.5","Stade Olympique de Colombes|colombes;.3","Stadio Nazionale PNF|stadio nazionale;.05"]},
+{c:"Semi-finalists",p:"Up to 2022: name a country that reached a men’s World Cup semi-final but has never won it.",a:["Netherlands|holland;25@2014","Croatia;18@2022","Belgium;9@2018","Portugal;9@2006","Sweden;7@1994","Morocco;6@2022","Poland;3","Hungary;3","Austria;2.5","United States|usa|us|america;2","South Korea|korea;2@2002","Turkey;1.5@2002","Czechoslovakia;1","Yugoslavia;1","Chile;.8","Soviet Union|ussr;.8","Bulgaria;.5@1994"]},
+{c:"Winning coaches",p:"Name a manager who has coached a team to a men’s World Cup title.",a:["Lionel Scaloni|scaloni;14@2022","Didier Deschamps|deschamps;14@2018","Joachim Löw|low|loew;8@2014","Alf Ramsey|ramsey;6","Marcello Lippi|lippi;6@2006","Franz Beckenbauer|beckenbauer;6@1990","Luiz Felipe Scolari|scolari|felipao;5@2002","Vicente del Bosque|del bosque|bosque;5@2010","Carlos Alberto Parreira|parreira;3@1994","Aimé Jacquet|jacquet;3@1998","Mário Zagallo|zagallo;2","Carlos Bilardo|bilardo;2","César Luis Menotti|menotti;1.5","Helmut Schön|schon|schoen;1","Enzo Bearzot|bearzot;.8","Sepp Herberger|herberger;.6","Vittorio Pozzo|pozzo;.5","Vicente Feola|feola;.4","Aymoré Moreira|moreira;.1","Juan López|lopez;.05","Alberto Suppici|suppici;.05"]},
+{c:"Host nations",p:"Name a country that has hosted a men’s World Cup.",a:["Brazil;14@2014","Germany|west germany;12@2006","Mexico;10","Italy;10@1990","France;10@1998","United States|usa|us|america;9@1994","England;8","Spain;7","Argentina;5","Russia;4@2018","Qatar;4@2022","South Africa;3@2010","Japan;2@2002","South Korea|korea;2@2002","Sweden;1.2","Chile;1","Switzerland;.8","Uruguay;.6","Canada;.4@2026"]},
+{c:"World Cup Golden Boot",p:"Up to 2022: name a player who has won the men’s World Cup Golden Boot.",a:["Kylian Mbappé|mbappe;18@2022","Harry Kane|kane;12@2018","James Rodríguez|james|rodriguez;10@2014","Ronaldo Nazário|ronaldo|r9;9@2002","Miroslav Klose|klose;5@2006","Thomas Müller|thomas muller;5@2010","Gary Lineker|lineker;3","Gerd Müller|gerd muller;2.5","Just Fontaine|fontaine;2","Eusébio|eusebio;1.5","Salvatore Schillaci|schillaci|toto;1.5@1990","Davor Šuker|suker;1.2@1998","Mario Kempes|kempes;1","Paolo Rossi|rossi;1","Hristo Stoichkov|stoichkov;.8@1994","Oleg Salenko|salenko;.6@1994","Grzegorz Lato|lato;.5","Sándor Kocsis|kocsis;.5","Leônidas|leonidas;.4","Ademir;.1"]},
+{c:"Golden Glove",p:"Name a goalkeeper who has won the World Cup Golden Glove.",a:["Manuel Neuer|neuer;25@2014","Emiliano Martínez|martinez|dibu;25@2022","Thibaut Courtois|courtois;20@2018","Iker Casillas|casillas;14@2010","Gianluigi Buffon|buffon;12@2006","Oliver Kahn|kahn;6@2002","Fabien Barthez|barthez;3@1998","Michel Preud’homme|preudhomme|preud homme;.5@1994"]}
+];
+const MODES=[{n:"Premier League",q:PL},{n:"Champions League",q:CL},{n:"World Cup",q:WC}];
+let Q=PL;
+const TIME=25000,TI=[["Common","t-c"],["Amateur","t-a"],["Rare","t-r"],["Deep cut","t-d"],["Niche","t-n"],["One in a Pitchrion","t-p"]],RC=["#8d9892","#19cfe6","#ff3b30","#a855f7","#ff2bb4","#ffc400"];
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim();
+const pts=sh=>Math.max(0,Math.min(100,Math.round(100*(1-Math.log(sh/.1)/Math.log(300)))));
+const tier=sh=>{const i=sh<=.1?5:sh<=.2?4:sh<=1?3:sh<=6?2:sh<=12?1:0;return[TI[i][0],TI[i][1],i]};
+function lev(a,b){const m=[];for(let i=0;i<=a.length;i++)m[i]=[i];for(let j=1;j<=b.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
+MODES.forEach(md=>md.q.forEach(q=>{
+  q.e=q.a.map(s=>{const[n,r]=s.split(";"),[v,y]=r.split("@"),[d,...al]=n.split("|"),sh=+v,b=pts(sh),f=y?1-.5*Math.min(1,Math.max(0,(y-1990)/36)):1;return{d,sh,b,m:f,pts:Math.round(b*f),k:[...new Set([d,...al,d.split(" ").pop()].map(norm).filter(x=>x.length>1))]}});
+  const cnt={};q.e.forEach(e=>e.k.forEach(k=>cnt[k]=(cnt[k]||0)+1));
+  q.e.forEach(e=>e.k=e.k.filter(k=>cnt[k]==1||k===norm(e.d)));
+}));
+function find(q,s){const n=norm(s);if(!n)return null;let best=null,bd=9;
+  for(const e of q.e)for(const k of e.k){if(k===n)return e;if(k.length>=5){const d=lev(k,n);if(d<=(k.length>=9?2:1)&&d<bd){bd=d;best=e}}}
+  return best}
+function kick(b0,t){
+  const cv=document.getElementById("kick");if(!cv)return;
+  const c=cv.getContext("2d"),W=160,G=40,col=RC[t[2]],ink=getComputedStyle(document.documentElement).getPropertyValue("--ink").trim()||"#10301f";
+  const dist=.1+.9*b0/100,x0=21,x1=x0+dist*(W-x0-8),hh=5+20*dist,T0=420,T1=1700,end=T1+(t[2]>=4?1500:150);
+  const R=(x,y,w,h,s)=>{c.fillStyle=s;c.fillRect(Math.round(x),Math.round(y),w,h)};
+  const hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+  const mix=(a,b,k)=>"rgb("+hx(a).map((v,i)=>Math.round(v+(hx(b)[i]-v)*k)).join()+")";
+  const pos=p=>{const q=1-(1-p)*(1-p);return[x0+(x1-x0)*q,G-5-hh*4*p*(1-p)]};
+  const draw=ms=>{
+    c.clearRect(0,0,W,48);R(0,G,W,1,ink);
+    R(W-14,G-16,1,16,ink);R(W-14,G-16,12,1,ink);c.globalAlpha=.3;for(let i=W-12;i<W-2;i+=3)R(i,G-15,1,15,ink);c.globalAlpha=1;
+    const px=10,y=G-15;
+    R(px+1,y,4,4,"#f1c27d");R(px+1,y,4,1,"#3b2a1a");R(px,y+4,6,5,"#2563eb");R(px+1,y+9,4,2,"#f8fafc");R(px+1,y+11,2,4,"#f1c27d");R(px+1,y+14,2,1,"#cbd5e1");
+    if(ms<350){const sw=Math.round(ms/350*3);R(px+3-sw,y+11,2,3,"#f1c27d");R(px+2-sw,y+14,2,1,"#cbd5e1")}
+    else if(ms<500){R(px+4,y+11,4,2,"#f1c27d");R(px+8,y+11,2,2,"#cbd5e1")}
+    else{R(px+3,y+11,2,4,"#f1c27d");R(px+3,y+14,2,1,"#cbd5e1")}
+    const p=Math.max(0,Math.min(1,(ms-T0)/(T1-T0))),b=pos(p),bc=ms<T0?"#f4f4f0":mix("#f4f4f0",col,Math.min(1,p*4));
+    if(ms>=T0)for(let i=1;i<=5;i++){const o=pos(Math.max(0,p-i*.04));c.globalAlpha=.55-i*.09;R(o[0]+1,o[1]+1,3,3,col)}
+    c.globalAlpha=1;R(b[0]+1,b[1],3,5,bc);R(b[0],b[1]+1,5,3,bc);R(b[0]+1,b[1]+1,1,1,"#ffffffaa");
+    if(p>=1&&t[2]>=4){const f=Math.floor(ms/110)%2;[[-3,-3],[7,-2],[-2,6],[6,5],[2,-6]].forEach(o=>R(b[0]+o[0],b[1]+o[1],1,1,f?col:"#fff"))}
+  };
+  const calm=matchMedia("(prefers-reduced-motion: reduce)").matches,s0=performance.now();
+  const loop=n=>{if(!cv.isConnected)return;const ms=calm?T1:n-s0;draw(ms);if(!calm&&ms<end)requestAnimationFrame(loop)};
+  requestAnimationFrame(loop);
+}
+const app=document.getElementById("app");
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S={i:0,res:[],end:0,iv:0,m:0};
+const modeBtns=skip=>MODES.map((m,i)=>i===skip?"":`<button class="btn mode" data-i="${i}">${m.n}<small>${m.q.length} prompts</small></button>`).join("");
+const hook=()=>app.querySelectorAll(".mode").forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+function spots(){return`<div class="spots" aria-label="Prompt ${S.i+1} of ${Q.length}">`+Q.map((_,i)=>{const r=S.res[i];return`<span class="spot ${r?(r.e?"on":"miss"):""} ${i==S.i&&!r?"now":""}"></span>`}).join("")+`</div>`}
+function start(){
+  clearInterval(S.iv);S={i:0,res:[],end:0,iv:0,m:-1};
+  app.innerHTML=`<section class="hero"><div class="ring"></div><h1>Pitchrion</h1><p class="mute" style="margin-top:14px">Football trivia where the rare answer wins.</p></section>
+  <ul class="rules"><li>Each mode is a set of prompts, 25 seconds each. Type any answer that fits.</li><li>The fewer players who pick your answer, the more you score, up to 100 a prompt. Recent answers score less.</li><li>A timeout scores 0. Rarer answers send the ball further.</li></ul>
+  <div class="ranks">${TI.map(t=>`<span class="tag ${t[1]}">${t[0]}</span>`).join("")}</div>
+  <p class="cat center" style="margin-top:24px">Choose a mode</p><div class="modes">${modeBtns(-1)}</div>
+  <p class="note">Prototype: the “% of players” figures are sample data, not real votes yet.</p>`;
+  hook();
+}
+function pick(i){S={i:0,res:[],end:0,iv:0,m:i};Q=MODES[i].q;play()}
+function play(){
+  const q=Q[S.i];
+  app.innerHTML=`${spots()}<div class="cat">${q.c}</div><h2>${q.p}</h2>
+  <div class="clock"><div class="line" id="ln"><i id="bar"></i></div><div class="sec" id="sec">25</div></div>
+  <div class="row"><input id="in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type an answer" aria-label="Your answer"><button class="btn" id="ok">Submit</button></div>
+  <div class="msg" id="msg" role="status"></div>`;
+  const inp=document.getElementById("in");inp.focus();
+  const submit=()=>{const e=find(q,inp.value);if(!e){document.getElementById("msg").textContent=inp.value.trim()?"Not on our list. Check the spelling or try another answer.":"Type an answer first.";return}settle(e)};
+  document.getElementById("ok").onclick=submit;
+  inp.onkeydown=ev=>{if(ev.key==="Enter"){ev.preventDefault();submit()}};
+  S.end=Date.now()+TIME;clearInterval(S.iv);
+  S.iv=setInterval(()=>{const left=Math.max(0,S.end-Date.now());
+    document.getElementById("bar").style.width=(left/TIME*100)+"%";
+    document.getElementById("sec").textContent=Math.ceil(left/1000);
+    document.getElementById("ln").classList.toggle("low",left<6000);
+    if(left===0)settle(null)},100);
+}
+function settle(e){clearInterval(S.iv);S.res[S.i]={e,pts:e?e.pts:0};reveal()}
+function reveal(){
+  const q=Q[S.i],r=S.res[S.i],last=S.i===Q.length-1;
+  let head,t;
+  if(r.e){t=tier(r.e.sh);head=`<div class="big">+${r.pts}<span class="tag ${t[1]}">${t[0]}</span></div><p style="margin:10px 0 0"><b>${r.e.d}</b> was picked by ${r.e.sh}% of players.</p>${r.e.m<1?`<p class="mute" style="margin:4px 0 0">Recent answer: points ×${r.e.m.toFixed(2)}</p>`:""}`}
+  else head=`<div class="big t-m">0</div><p style="margin:10px 0 0">Time’s up. No answer submitted.</p>`;
+  app.innerHTML=`${spots()}<div class="cat">${q.c}</div><h2>${q.p}</h2><div class="verdict ${t&&t[2]==5?"one":""}">${head}${r.e?"<canvas id='kick' width='160' height='48' aria-hidden='true'></canvas>":""}</div>
+  <div class="center"><button class="btn" id="nx">${last?"See your score":"Next prompt"}</button></div>`;
+  const nx=document.getElementById("nx");setTimeout(()=>nx.focus(),150);
+  nx.onclick=()=>{if(last)end();else{S.i++;play()}};
+  if(r.e)kick(r.e.b,t);
+}
+function end(){
+  const total=S.res.reduce((a,r)=>a+r.pts,0),mode=MODES[S.m];
+  const rows=S.res.map((r,i)=>{const t=r.e?tier(r.e.sh):["Miss","t-m"];return{c:Q[i].c,a:r.e?r.e.d:"No answer",t:t[0],k:t[1],p:r.pts}});
+  const text=`Pitchrion: ${mode.n}\n${total}/${Q.length*100}\n`+rows.map((x,i)=>`${i+1}. ${x.a}, ${x.t}, ${x.p}`).join("\n");
+  const av=total/Q.length,rate=av>=50?"Proper deep cut.":av>=35?"Solid scouting.":av>=18?"Safe picks.":"Everyone’s favourites.";
+  S.i=Q.length;
+  app.innerHTML=`${spots()}<div class="center"><p class="cat">Full time: ${mode.n}</p><div class="score">${total}</div><p class="mute">out of ${Q.length*100}. ${rate}</p></div>
+  <ol class="res">${rows.map(x=>`<li><div><b>${esc(x.a)}</b><div class="mute">${x.c}</div></div><div class="rt"><span class="tag ${x.k}">${x.t}</span><b>+${x.p}</b></div></li>`).join("")}</ol>
+  <div class="center"><button class="btn alt" id="cp">Copy result</button></div>
+  <p class="cat center" style="margin-top:28px">Play another mode</p><div class="modes">${modeBtns(S.m)}</div>`;
+  hook();
+  const cp=document.getElementById("cp");
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(text);cp.textContent="Copied"}catch(_){cp.textContent="Copy not available here"}};
+}
+start();
+</script>
+</body>
+</html>
